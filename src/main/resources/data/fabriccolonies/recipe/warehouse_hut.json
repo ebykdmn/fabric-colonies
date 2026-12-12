@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "X": { "item": "minecraft:barrel" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": {
+    "id": "fabriccolonies:warehouse_hut",
+    "count": 1
+  }
+}

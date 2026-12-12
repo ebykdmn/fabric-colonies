@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "fabriccolonies:town_hall_hut",
+    "fabriccolonies:builder_hut",
+    "fabriccolonies:lumberjack_hut",
+    "fabriccolonies:miner_hut",
+    "fabriccolonies:farmer_hut",
+    "fabriccolonies:guard_tower_hut",
+    "fabriccolonies:citizen_house_hut",
+    "fabriccolonies:warehouse_hut"
+  ]
+}

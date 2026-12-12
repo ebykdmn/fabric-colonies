@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "X": { "item": "minecraft:stone_pickaxe" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": {
+    "id": "fabriccolonies:miner_hut",
+    "count": 1
+  }
+}
