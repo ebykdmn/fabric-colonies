@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "X": { "item": "minecraft:fishing_rod" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": {
+    "item": "fabriccolonies:fisherman_hut",
+    "count": 1
+  }
+}

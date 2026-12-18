@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "fabriccolonies:block/guard_tower_hut" },
+    "facing=south": { "model": "fabriccolonies:block/guard_tower_hut", "y": 180 },
+    "facing=west":  { "model": "fabriccolonies:block/guard_tower_hut", "y": 270 },
+    "facing=east":  { "model": "fabriccolonies:block/guard_tower_hut", "y": 90 }
+  }
+}

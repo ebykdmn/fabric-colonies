@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": { "tag": "minecraft:planks" },
+    "X": { "item": "minecraft:wooden_axe" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": {
+    "item": "fabriccolonies:lumberjack_hut",
+    "count": 1
+  }
+}

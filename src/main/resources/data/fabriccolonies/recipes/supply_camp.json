@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CTC",
+    "PPP"
+  ],
+  "key": {
+    "C": { "item": "minecraft:chest" },
+    "T": { "item": "minecraft:crafting_table" },
+    "P": { "tag": "minecraft:planks" }
+  },
+  "result": {
+    "item": "fabriccolonies:supply_camp",
+    "count": 1
+  }
+}
