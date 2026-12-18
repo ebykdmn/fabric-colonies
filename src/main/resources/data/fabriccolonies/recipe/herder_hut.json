@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "X": "minecraft:shears",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "fabriccolonies:herder_hut",
+    "count": 1
+  }
+}

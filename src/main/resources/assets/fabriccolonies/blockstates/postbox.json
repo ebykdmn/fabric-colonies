@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "fabriccolonies:block/postbox" },
+    "facing=south": { "model": "fabriccolonies:block/postbox", "y": 180 },
+    "facing=west":  { "model": "fabriccolonies:block/postbox", "y": 270 },
+    "facing=east":  { "model": "fabriccolonies:block/postbox", "y": 90 }
+  }
+}

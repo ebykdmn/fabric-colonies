@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "X": "minecraft:wooden_hoe",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "fabriccolonies:farmer_hut",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "fabriccolonies:block/blacksmith_hut" },
+    "facing=south": { "model": "fabriccolonies:block/blacksmith_hut", "y": 180 },
+    "facing=west":  { "model": "fabriccolonies:block/blacksmith_hut", "y": 270 },
+    "facing=east":  { "model": "fabriccolonies:block/blacksmith_hut", "y": 90 }
+  }
+}

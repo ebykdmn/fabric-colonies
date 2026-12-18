@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PIP",
+    "CHC",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "H": "minecraft:hopper",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "fabriccolonies:postbox",
+    "count": 2
+  }
+}

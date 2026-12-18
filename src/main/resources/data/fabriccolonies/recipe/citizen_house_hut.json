@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "PXP",
+    "PCP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "X": "minecraft:red_bed",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "fabriccolonies:citizen_house_hut",
+    "count": 1
+  }
+}
