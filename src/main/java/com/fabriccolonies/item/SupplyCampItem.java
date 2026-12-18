@@ -26,6 +26,7 @@ public class SupplyCampItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient) {
+            giveOrDrop(user, new ItemStack(ModItems.COLONY_GUIDE, 1));
             giveOrDrop(user, new ItemStack(ModBlocks.TOWN_HALL_HUT, 1));
             giveOrDrop(user, new ItemStack(ModBlocks.BUILDER_HUT, 1));
             giveOrDrop(user, new ItemStack(ModItems.BUILD_TOOL, 1));

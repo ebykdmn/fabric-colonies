@@ -34,7 +34,7 @@ import java.util.Map;
 
 public class HutBlockEntity extends BlockEntity implements ImplementedInventory, ExtendedScreenHandlerFactory<HutScreenData> {
     public static final int INVENTORY_SIZE = 27;
-    public static final int PROPERTY_COUNT = 9;
+    public static final int PROPERTY_COUNT = 12;
 
     private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(INVENTORY_SIZE, ItemStack.EMPTY);
     private int colonyId = -1;
@@ -62,6 +62,9 @@ public class HutBlockEntity extends BlockEntity implements ImplementedInventory,
                 case 6 -> (hut != null && hut.getAssignedWorkerUuid() != null) ? 1 : 0;
                 case 7 -> colony.isFreeBuildMode() ? 1 : 0;
                 case 8 -> colony.getBuildQueue().size();
+                case 9 -> colony.getTheme().ordinal();
+                case 10 -> (hut != null && hut.isEscortMiner()) ? 1 : 0;
+                case 11 -> colony.countOpenRequests();
                 default -> 0;
             };
         }
@@ -220,6 +223,21 @@ public class HutBlockEntity extends BlockEntity implements ImplementedInventory,
         return ItemStack.EMPTY;
     }
 
+    public ItemStack extractMatching(java.util.function.Predicate<ItemStack> predicate, int maxCount) {
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.get(i);
+            if (!stack.isEmpty() && predicate.test(stack)) {
+                ItemStack taken = stack.split(Math.min(maxCount, stack.getCount()));
+                if (stack.isEmpty()) {
+                    inventory.set(i, ItemStack.EMPTY);
+                }
+                markDirty();
+                return taken;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         super.writeNbt(nbt, registryLookup);
@@ -244,6 +262,7 @@ public class HutBlockEntity extends BlockEntity implements ImplementedInventory,
     public HutScreenData getScreenOpeningData(ServerPlayerEntity player) {
         String colonyName = "-";
         String workerName = "-";
+        String workerStatusKey = "status.fabriccolonies.idle";
         if (world instanceof ServerWorld serverWorld) {
             ColonyManager manager = ColonyManager.get(serverWorld);
             ColonyData colony = resolveColony(manager);
@@ -254,19 +273,20 @@ public class HutBlockEntity extends BlockEntity implements ImplementedInventory,
                     Entity entity = serverWorld.getEntity(hut.getAssignedWorkerUuid());
                     if (entity instanceof ColonistEntity colonist) {
                         workerName = colonist.getColonistName() + " (Lv." + colonist.getSkillLevel() + ")";
+                        workerStatusKey = colonist.getActivityKey();
                     } else if (entity != null) {
                         workerName = entity.getDisplayName().getString();
                     }
                 }
             }
         }
-        return new HutScreenData(pos, getHutType().getBlockId(), colonyName, workerName);
+        return new HutScreenData(pos, getHutType().getBlockId(), colonyName, workerName, workerStatusKey);
     }
 
     @Nullable
     @Override
     public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         return new HutScreenHandler(syncId, playerInventory, this, propertyDelegate,
-                new HutScreenData(pos, getHutType().getBlockId(), "-", "-"));
+                new HutScreenData(pos, getHutType().getBlockId(), "-", "-", "status.fabriccolonies.idle"));
     }
 }

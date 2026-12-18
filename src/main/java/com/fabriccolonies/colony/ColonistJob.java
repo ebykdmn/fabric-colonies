@@ -13,7 +13,11 @@ public enum ColonistJob {
     MINER("miner", "miner", () -> Items.IRON_PICKAXE),
     FARMER("farmer", "farmer", () -> Items.IRON_HOE),
     GUARD("guard", "guard", () -> Items.IRON_SWORD),
-    COURIER("courier", "courier", () -> Items.CHEST);
+    COURIER("courier", "courier", () -> Items.CHEST),
+    FISHERMAN("fisherman", "fisherman", () -> Items.FISHING_ROD),
+    COOK("cook", "cook", () -> Items.BREAD),
+    HERDER("herder", "herder", () -> Items.SHEARS),
+    BLACKSMITH("blacksmith", "blacksmith", () -> Items.IRON_PICKAXE);
 
     private final String id;
     private final String skinName;

@@ -2,6 +2,7 @@ package com.fabriccolonies.command;
 
 import com.fabriccolonies.colony.ColonyData;
 import com.fabriccolonies.colony.ColonyManager;
+import com.fabriccolonies.colony.ColonyTheme;
 import com.fabriccolonies.colony.ColonistJob;
 import com.fabriccolonies.entity.ColonistEntity;
 import com.mojang.brigadier.CommandDispatcher;
@@ -32,6 +33,9 @@ public final class ColonyCommand {
                 .then(CommandManager.literal("freebuild")
                         .then(CommandManager.argument("enabled", BoolArgumentType.bool())
                                 .executes(ctx -> setFreeBuild(ctx.getSource(), BoolArgumentType.getBool(ctx, "enabled")))))
+                .then(CommandManager.literal("theme")
+                        .then(CommandManager.argument("theme", StringArgumentType.word())
+                                .executes(ctx -> setTheme(ctx.getSource(), StringArgumentType.getString(ctx, "theme")))))
                 .then(CommandManager.literal("rally").executes(ctx -> rallyGuards(ctx.getSource())))
                 .then(CommandManager.literal("abandon").executes(ctx -> abandonColony(ctx.getSource())))
         );
@@ -125,6 +129,19 @@ public final class ColonyCommand {
         source.sendFeedback(() -> Text.translatable(
                 enabled ? "message.fabriccolonies.free_build_on" : "message.fabriccolonies.free_build_off"
         ).formatted(Formatting.AQUA), false);
+        return 1;
+    }
+
+    private static int setTheme(ServerCommandSource source, String themeName) {
+        ColonyData colony = resolvePlayerColony(source);
+        if (colony == null) {
+            source.sendFeedback(() -> Text.translatable("message.fabriccolonies.not_in_colony").formatted(Formatting.YELLOW), false);
+            return 0;
+        }
+        ColonyTheme theme = ColonyTheme.byId(themeName);
+        colony.setTheme(theme);
+        ColonyManager.get(source.getWorld()).markDirty();
+        source.sendFeedback(() -> Text.translatable("message.fabriccolonies.theme_changed", theme.getDisplayName()).formatted(Formatting.AQUA), false);
         return 1;
     }
 

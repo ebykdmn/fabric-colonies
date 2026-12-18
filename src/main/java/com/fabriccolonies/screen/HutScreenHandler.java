@@ -1,6 +1,7 @@
 package com.fabriccolonies.screen;
 
 import com.fabriccolonies.block.HutBlockEntity;
+import com.fabriccolonies.colony.ColonyTheme;
 import com.fabriccolonies.colony.HutType;
 import com.fabriccolonies.registry.ModScreenHandlers;
 import net.minecraft.entity.player.PlayerEntity;
@@ -75,6 +76,10 @@ public class HutScreenHandler extends ScreenHandler {
         return data.workerName();
     }
 
+    public String getWorkerStatusKey() {
+        return data.workerStatusKey();
+    }
+
     public int getColonyId() { return properties.get(0); }
     public int getHutLevel() { return properties.get(1); }
     public int getMaxLevel() { return properties.get(2); }
@@ -84,6 +89,9 @@ public class HutScreenHandler extends ScreenHandler {
     public boolean hasWorker() { return properties.get(6) == 1; }
     public boolean isFreeBuildMode() { return properties.get(7) == 1; }
     public int getBuildQueueSize() { return properties.get(8); }
+    public ColonyTheme getTheme() { return ColonyTheme.byOrdinal(properties.get(9)); }
+    public boolean isEscortMiner() { return properties.get(10) == 1; }
+    public int getOpenRequestCount() { return properties.get(11); }
 
     @Override
     public boolean canUse(PlayerEntity player) {

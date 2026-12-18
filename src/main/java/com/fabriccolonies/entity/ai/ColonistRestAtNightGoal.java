@@ -40,6 +40,7 @@ public class ColonistRestAtNightGoal extends Goal {
     @Override
     public void tick() {
         if (!(colonist.getWorld() instanceof ServerWorld sw)) return;
+        colonist.setActivityKey("status.fabriccolonies.resting");
         if (moveCooldown > 0) {
             moveCooldown--;
             return;

@@ -1,5 +1,8 @@
 {
   "variants": {
-    "": { "model": "fabriccolonies:block/builder_hut" }
+    "facing=north": { "model": "fabriccolonies:block/builder_hut" },
+    "facing=south": { "model": "fabriccolonies:block/builder_hut", "y": 180 },
+    "facing=west":  { "model": "fabriccolonies:block/builder_hut", "y": 270 },
+    "facing=east":  { "model": "fabriccolonies:block/builder_hut", "y": 90 }
   }
 }

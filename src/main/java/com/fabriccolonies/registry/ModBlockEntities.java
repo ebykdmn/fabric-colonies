@@ -2,6 +2,7 @@ package com.fabriccolonies.registry;
 
 import com.fabriccolonies.FabricColoniesMod;
 import com.fabriccolonies.block.HutBlockEntity;
+import com.fabriccolonies.block.PostboxBlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -14,6 +15,12 @@ public final class ModBlockEntities {
             Registries.BLOCK_ENTITY_TYPE,
             Identifier.of(FabricColoniesMod.MOD_ID, "hut_block_entity"),
             BlockEntityType.Builder.create(HutBlockEntity::new, ModBlocks.ALL_HUTS).build()
+    );
+
+    public static final BlockEntityType<PostboxBlockEntity> POSTBOX_BLOCK_ENTITY = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            Identifier.of(FabricColoniesMod.MOD_ID, "postbox_block_entity"),
+            BlockEntityType.Builder.create(PostboxBlockEntity::new, ModBlocks.POSTBOX).build()
     );
 
     public static void register() {

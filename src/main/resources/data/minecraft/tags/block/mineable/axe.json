@@ -8,6 +8,11 @@
     "fabriccolonies:farmer_hut",
     "fabriccolonies:guard_tower_hut",
     "fabriccolonies:citizen_house_hut",
-    "fabriccolonies:warehouse_hut"
+    "fabriccolonies:warehouse_hut",
+    "fabriccolonies:fisherman_hut",
+    "fabriccolonies:cook_hut",
+    "fabriccolonies:herder_hut",
+    "fabriccolonies:blacksmith_hut",
+    "fabriccolonies:postbox"
   ]
 }

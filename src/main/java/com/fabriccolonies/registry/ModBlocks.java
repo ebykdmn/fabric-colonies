@@ -2,6 +2,7 @@ package com.fabriccolonies.registry;
 
 import com.fabriccolonies.FabricColoniesMod;
 import com.fabriccolonies.block.HutBlock;
+import com.fabriccolonies.block.PostboxBlock;
 import com.fabriccolonies.colony.HutType;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -24,10 +25,16 @@ public final class ModBlocks {
     public static final Block GUARD_TOWER_HUT = registerHut(HutType.GUARD_TOWER);
     public static final Block CITIZEN_HOUSE_HUT = registerHut(HutType.CITIZEN_HOUSE);
     public static final Block WAREHOUSE_HUT = registerHut(HutType.WAREHOUSE);
+    public static final Block FISHERMAN_HUT = registerHut(HutType.FISHERMAN);
+    public static final Block COOK_HUT = registerHut(HutType.COOK);
+    public static final Block HERDER_HUT = registerHut(HutType.HERDER);
+    public static final Block BLACKSMITH_HUT = registerHut(HutType.BLACKSMITH);
+    public static final Block POSTBOX = registerPostbox();
 
     public static final Block[] ALL_HUTS = {
             TOWN_HALL_HUT, BUILDER_HUT, LUMBERJACK_HUT, MINER_HUT,
-            FARMER_HUT, GUARD_TOWER_HUT, CITIZEN_HOUSE_HUT, WAREHOUSE_HUT
+            FARMER_HUT, GUARD_TOWER_HUT, CITIZEN_HOUSE_HUT, WAREHOUSE_HUT,
+            FISHERMAN_HUT, COOK_HUT, HERDER_HUT, BLACKSMITH_HUT
     };
 
     private static Block registerHut(HutType type) {
@@ -36,6 +43,20 @@ public final class ModBlocks {
                 Registries.BLOCK,
                 id,
                 new HutBlock(type, AbstractBlock.Settings.create()
+                        .mapColor(MapColor.OAK_TAN)
+                        .strength(2.5f, 6.0f)
+                        .sounds(BlockSoundGroup.WOOD))
+        );
+        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        return block;
+    }
+
+    private static Block registerPostbox() {
+        Identifier id = Identifier.of(FabricColoniesMod.MOD_ID, "postbox");
+        Block block = Registry.register(
+                Registries.BLOCK,
+                id,
+                new PostboxBlock(AbstractBlock.Settings.create()
                         .mapColor(MapColor.OAK_TAN)
                         .strength(2.5f, 6.0f)
                         .sounds(BlockSoundGroup.WOOD))

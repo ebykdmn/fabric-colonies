@@ -88,10 +88,14 @@ public class ColonyManager extends PersistentState {
     }
 
     public ColonyData createColony(UUID ownerUuid, String ownerName, BlockPos townHallPos, String name) {
+        return createColony(ownerUuid, ownerName, townHallPos, name, net.minecraft.util.math.Direction.SOUTH);
+    }
+
+    public ColonyData createColony(UUID ownerUuid, String ownerName, BlockPos townHallPos, String name, net.minecraft.util.math.Direction facing) {
         int id = nextColonyId++;
         String finalName = (name == null || name.isBlank()) ? ownerName + "'s Colony" : name.trim();
         ColonyData colony = new ColonyData(id, finalName, ownerUuid, ownerName, townHallPos);
-        colony.getHuts().put(townHallPos.toImmutable(), new HutRecord(townHallPos, HutType.TOWN_HALL, 1, null));
+        colony.getHuts().put(townHallPos.toImmutable(), new HutRecord(townHallPos, HutType.TOWN_HALL, 0, null, facing));
         colonies.put(id, colony);
         markDirty();
         return colony;
@@ -107,8 +111,12 @@ public class ColonyManager extends PersistentState {
     }
 
     public HutRecord registerHut(ColonyData colony, BlockPos pos, HutType type) {
+        return registerHut(colony, pos, type, net.minecraft.util.math.Direction.SOUTH);
+    }
+
+    public HutRecord registerHut(ColonyData colony, BlockPos pos, HutType type, net.minecraft.util.math.Direction facing) {
         BlockPos immutable = pos.toImmutable();
-        HutRecord record = new HutRecord(immutable, type, 0, null);
+        HutRecord record = new HutRecord(immutable, type, 0, null, facing);
         colony.getHuts().put(immutable, record);
         markDirty();
         return record;
@@ -132,7 +140,7 @@ public class ColonyManager extends PersistentState {
         if (colony.hasQueuedBuildOrderFor(hutPos)) {
             return colony.getBuildOrderFor(hutPos);
         }
-        ColonyBlueprint bp = BlueprintGenerator.generate(hut.getType(), clampedLevel);
+        ColonyBlueprint bp = BlueprintGenerator.generate(hut.getType(), clampedLevel, colony.getTheme(), hut.getFacing());
         BuildOrder order = new BuildOrder(hutPos, hut.getType(), clampedLevel, 0, bp.getPlacements().size());
         colony.getBuildQueue().add(order);
         markDirty();
@@ -147,7 +155,8 @@ public class ColonyManager extends PersistentState {
         if (colonist == null) {
             return null;
         }
-        BlockPos spawnPos = colony.getTownHallPos().south(2).up();
+        HutRecord th = colony.getHut(colony.getTownHallPos());
+        BlockPos spawnPos = th != null ? th.getFrontPos(2).up() : colony.getTownHallPos().south(2).up();
         if (!world.getBlockState(spawnPos).isAir()) {
             spawnPos = colony.getTownHallPos().up(1);
         }
@@ -158,7 +167,14 @@ public class ColonyManager extends PersistentState {
                 world.random.nextFloat() * 360.0f,
                 0.0f
         );
-        colonist.initializeForColony(colony.getId(), world.random);
+        Set<String> usedNames = new HashSet<>();
+        for (UUID existingId : colony.getColonistUuids()) {
+            Entity existing = world.getEntity(existingId);
+            if (existing instanceof ColonistEntity c && c.isAlive()) {
+                usedNames.add(c.getColonistName());
+            }
+        }
+        colonist.initializeForColony(colony.getId(), world.random, usedNames);
         world.spawnEntity(colonist);
         colony.getColonistUuids().add(colonist.getUuid());
         ColonyIntegrationApi.fireColonistRecruited(world, colony, colonist);
@@ -221,23 +237,116 @@ public class ColonyManager extends PersistentState {
         }
     }
 
+    /**
+     * Recruits a worker specifically for the given hut's profession:
+     * 1) First promotes any unemployed citizen already in the colony.
+     * 2) Otherwise spawns a new citizen (if under citizenCap) and assigns them immediately.
+     * Supports multiple Guards at a Guard Tower, multiple Miners at a Miner's Hut, and multiple Lumberjacks at a Lumberjack's Hut!
+     */
+    public ColonistEntity recruitOrPromoteForHut(ServerWorld world, ColonyData colony, BlockPos hutPos) {
+        HutRecord hut = colony.getHut(hutPos);
+        if (hut == null || !hut.getType().needsWorker()) return null;
+
+        // 1) Look for an unemployed citizen first
+        for (UUID uuid : colony.getColonistUuids()) {
+            Entity e = world.getEntity(uuid);
+            if (e instanceof ColonistEntity c && c.isAlive() && c.getJob() == ColonistJob.UNEMPLOYED) {
+                assignColonistToHut(colony, hut, c);
+                markDirty();
+                return c;
+            }
+        }
+
+        // 2) Otherwise spawn a new citizen if cap allows
+        ColonistEntity spawned = recruitColonist(world, colony);
+        if (spawned != null) {
+            assignColonistToHut(colony, hut, spawned);
+            markDirty();
+            return spawned;
+        }
+        return null;
+    }
+
+    private static void assignColonistToHut(ColonyData colony, HutRecord hut, ColonistEntity worker) {
+        if (hut.getAssignedWorkerUuid() == null) {
+            hut.setAssignedWorkerUuid(worker.getUuid());
+        }
+        worker.setJob(hut.getType().getJob(), hut.getPos());
+        // Guards default to Patrol (protectTargetUuid = null)
+        worker.setProtectTargetUuid(null);
+    }
+
+    /**
+     * Reassigns ANY living colonist to a different profession (including UNEMPLOYED)
+     * directly from the Town Hall Citizen Control Center.
+     */
+    public boolean changeColonistJob(ServerWorld world, ColonyData colony, ColonistEntity colonist, ColonistJob newJob) {
+        if (colony == null || colonist == null || !colonist.isAlive() || newJob == null) return false;
+        // Clear from any previous primary hut slot & clear old duties/requests
+        clearWorkerFromHuts(colony, colonist.getUuid());
+        colonist.setProtectTargetUuid(null);
+        colonist.setAssignedZoneId(0);
+        colonist.setWorkWithoutGuard(false);
+        colonist.setTarget(null);
+        colony.resolveAllRequestsFor(colonist.getUuid());
+
+        if (newJob == ColonistJob.UNEMPLOYED) {
+            colonist.setJob(ColonistJob.UNEMPLOYED, null);
+            colonist.setActivityKey("status.fabriccolonies.idle");
+            markDirty();
+            return true;
+        }
+
+        // Prefer a matching hut with no primary worker; otherwise share any matching hut of that profession
+        HutRecord targetHut = null;
+        for (HutRecord hut : colony.getHuts().values()) {
+            if (hut.getType().needsWorker() && hut.getType().getJob() == newJob) {
+                if (hut.getAssignedWorkerUuid() == null) {
+                    targetHut = hut;
+                    break;
+                }
+                if (targetHut == null) {
+                    targetHut = hut;
+                }
+            }
+        }
+        if (targetHut == null) {
+            return false;
+        }
+
+        if (targetHut.getAssignedWorkerUuid() == null) {
+            targetHut.setAssignedWorkerUuid(colonist.getUuid());
+        }
+        colonist.setJob(newJob, targetHut.getPos());
+        colonist.setActivityKey("status.fabriccolonies.idle");
+        markDirty();
+        return true;
+    }
+
     public void assignJobs(ServerWorld world, ColonyData colony) {
-        // Collect loaded unemployed colonists
+        // Collect loaded unemployed colonists (preserve ANY worker bound to a valid matching hut!)
         List<ColonistEntity> unemployed = new ArrayList<>();
         for (UUID uuid : colony.getColonistUuids()) {
             Entity entity = world.getEntity(uuid);
             if (entity instanceof ColonistEntity colonist && colonist.isAlive()) {
                 HutRecord existing = colony.findHutForWorker(uuid);
-                if (existing == null) {
-                    if (colonist.getJob() != ColonistJob.UNEMPLOYED) {
-                        colonist.setJob(ColonistJob.UNEMPLOYED, null);
-                    }
-                    unemployed.add(colonist);
-                } else {
+                if (existing != null) {
                     if (colonist.getJob() != existing.getType().getJob() || !existing.getPos().equals(colonist.getWorkHutPos())) {
                         colonist.setJob(existing.getType().getJob(), existing.getPos());
                     }
+                    continue;
                 }
+                // Preserve extra recruited or manually job-changed colonists bound to any valid matching hut!
+                BlockPos wHutPos = colonist.getWorkHutPos();
+                HutRecord wHut = wHutPos != null ? colony.getHut(wHutPos) : null;
+                if (wHut != null && colonist.getJob() != ColonistJob.UNEMPLOYED
+                        && wHut.getType().getJob() == colonist.getJob()) {
+                    continue;
+                }
+                if (colonist.getJob() != ColonistJob.UNEMPLOYED) {
+                    colonist.setJob(ColonistJob.UNEMPLOYED, null);
+                }
+                unemployed.add(colonist);
             }
         }
 
@@ -271,8 +380,12 @@ public class ColonyManager extends PersistentState {
             case FARMER -> 2;
             case LUMBERJACK -> 3;
             case MINER -> 4;
-            case WAREHOUSE -> 5;
-            default -> 10;
+            case COOK -> 5;
+            case FISHERMAN -> 6;
+            case HERDER -> 7;
+            case BLACKSMITH -> 8;
+            case WAREHOUSE -> 9;
+            default -> 15;
         };
     }
 

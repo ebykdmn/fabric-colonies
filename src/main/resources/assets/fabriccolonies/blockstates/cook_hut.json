@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "fabriccolonies:block/cook_hut" },
+    "facing=south": { "model": "fabriccolonies:block/cook_hut", "y": 180 },
+    "facing=west":  { "model": "fabriccolonies:block/cook_hut", "y": 270 },
+    "facing=east":  { "model": "fabriccolonies:block/cook_hut", "y": 90 }
+  }
+}

@@ -10,7 +10,11 @@ public enum HutType {
     FARMER("farmer_hut", ColonistJob.FARMER, 5, 5, true),
     GUARD_TOWER("guard_tower_hut", ColonistJob.GUARD, 5, 5, true),
     CITIZEN_HOUSE("citizen_house_hut", ColonistJob.UNEMPLOYED, 5, 5, false),
-    WAREHOUSE("warehouse_hut", ColonistJob.COURIER, 7, 5, true);
+    WAREHOUSE("warehouse_hut", ColonistJob.COURIER, 7, 5, true),
+    FISHERMAN("fisherman_hut", ColonistJob.FISHERMAN, 5, 5, true),
+    COOK("cook_hut", ColonistJob.COOK, 5, 5, true),
+    HERDER("herder_hut", ColonistJob.HERDER, 5, 5, true),
+    BLACKSMITH("blacksmith_hut", ColonistJob.BLACKSMITH, 5, 5, true);
 
     private final String blockId;
     private final ColonistJob job;
